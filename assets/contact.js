@@ -64,6 +64,7 @@
         if (first) first.focus();
         throw new Error(Object.values(felder).join(' ') || result.error || 'Bitte prüfe deine Angaben.');
       }
+      window.dispatchEvent(new Event('unfallx-contact-accepted'));
       if (result.delivery === 'stored' || result.warning || result.attachmentErrors) {
         message.textContent = 'Deine Anfrage wurde gespeichert. Der E-Mail-Versand ist derzeit verzögert. Für dringende Anliegen erreichst du uns unter 0176 64 365 185.';
       } else {
