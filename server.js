@@ -371,6 +371,14 @@ async function handleRequest(req, res) {
         return send(res, 200, {
           'Content-Type': MIME[ext],
           'Content-Length': page.length,
+          ...(!hostInfo.isApp && /^(?:www\.)?unfallx\.com$/i.test(req.headers.host) &&
+            ['/', '/ueber-uns', '/ueber-uns/'].includes(urlPath) ? {
+              'Referrer-Policy':'no-referrer',
+              'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy']
+                .replace("script-src 'self'", "script-src 'self' https://www.googletagmanager.com/gtag/js")
+                .replace("img-src 'self'", "img-src 'self' https://*.google-analytics.com") +
+                "; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"
+            } : {}),
           'Cache-Control': (hostInfo.isApp||hosts.appPath(urlPath))?'private, no-store, max-age=0':cacheFor(ext, false),
           ...(path.basename(file)==='kundenaufnahme.html'?{'Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; font-src 'self' blob: data:; frame-src 'self' blob:; object-src 'self' blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}:{}),
           ...((hostInfo.isApp||hosts.appPath(urlPath))?{'CDN-Cache-Control':'no-store','Vary':'Cookie','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'}:{})
