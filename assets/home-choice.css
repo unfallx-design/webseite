@@ -20,6 +20,8 @@
 .ux-area-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:auto;padding-top:13px;color:#c9241b;font-size:13px;font-weight:750}
 .ux-area-link>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fce9e7;font-size:17px}
 .design-home .design-hero{padding-top:72px}
+.design-home #app-fragen{scroll-margin-top:110px}
+.design-home .connect-faq>div:first-child{position:sticky;top:118px;align-self:start}
 @media(max-width:760px){
  .design-home .ux-areas{padding:92px 0 32px}
  .ux-areas-intro{gap:7px;margin-bottom:20px}
@@ -35,6 +37,7 @@
  .ux-area-link{font-size:11px;padding-top:5px}
  .ux-area-link>span{width:26px;height:26px;font-size:15px}
  .design-home .design-hero{padding-top:43px}
+ .design-home .connect-faq>div:first-child{position:static}
 }
 @media(max-width:370px){.ux-area-card{grid-template-columns:31% minmax(0,1fr)}.ux-area-content{padding:14px}.ux-area-content>strong{font-size:19px}.ux-area-content>span:nth-child(3){font-size:10px}}
 @media(prefers-reduced-motion:reduce){.ux-area-card,.ux-area-card>img,.ux-area-card>picture>img{transition:none}.ux-area-card:hover,.ux-area-card:hover>img,.ux-area-card:hover>picture>img{transform:none}}

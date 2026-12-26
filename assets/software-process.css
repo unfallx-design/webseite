@@ -1,0 +1,11 @@
+.lp-process{padding-top:18px}
+.lp-process-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.lp-process-steps li{min-width:0;padding:26px 23px;border:1px solid #e3e7ec;border-radius:20px;background:linear-gradient(155deg,#fff,#f8f9fb);box-shadow:0 12px 30px #15202c0a}
+.lp-process-steps li>span{display:inline-block;margin-bottom:26px;color:#c8231b;font-size:11px;font-weight:800;letter-spacing:.11em}
+.lp-process-steps h3{margin:0 0 11px;font-size:21px}
+.lp-process-steps p{margin:0;font-size:13px;line-height:1.75}
+.lp-process-note{margin:20px 0 0;padding:15px 19px;border-left:3px solid #e3241c;border-radius:0 12px 12px 0;background:#fff5f4;color:#545d69;font-size:13px;line-height:1.65}
+#funktionen,#ablauf,#verdienst,#fragen{scroll-margin-top:118px}
+@media(max-width:1050px){.lp-process-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.lp-process{padding-top:0}.lp-process-steps{gap:12px}.lp-process-steps li{padding:21px 19px}.lp-process-steps li>span{margin-bottom:16px}.lp-process-steps h3{font-size:19px}}
+@media(max-width:540px){.lp-process-steps{grid-template-columns:1fr}.lp-process-steps li>span{margin-bottom:8px}.lp-process-steps li{padding:20px}.lp-process-note{font-size:12px}}
