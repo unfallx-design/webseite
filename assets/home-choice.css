@@ -1,0 +1,40 @@
+/* Two clear entrances to the partner software and the expert service. */
+.design-home .ux-areas{padding:125px 0 58px;background:radial-gradient(circle at 8% 12%,#f8e7e5 0,transparent 30%),linear-gradient(180deg,#f8f8f9,#f2f3f5);scroll-margin-top:0}
+.ux-areas-intro{display:flex;align-items:end;gap:12px 32px;flex-wrap:wrap;margin-bottom:28px}
+.design-home .ux-areas-intro .eyebrow{width:100%;color:#c12a21}
+#ux .ux-areas-intro>p{margin:0;color:#181a1e;font-size:clamp(29px,3vw,42px);line-height:1.13;font-weight:780;letter-spacing:-.045em}
+.ux-areas-intro>span:last-child{max-width:510px;color:#666a72;font-size:13px;line-height:1.6;padding-bottom:3px}
+.ux-areas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.ux-area-card{display:grid;grid-template-rows:210px 1fr;min-width:0;min-height:402px;overflow:hidden;border:1px solid #e0e2e6;border-radius:26px;background:#fff;color:#1c1e22;text-decoration:none;box-shadow:0 16px 38px #191b2310;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.ux-area-card:hover{transform:translateY(-5px);border-color:#e4b7b2;box-shadow:0 24px 48px #191b2320;text-decoration:none}
+.ux-area-card:focus-visible{outline:3px solid #e42118;outline-offset:4px}
+.ux-area-card>picture{display:block;min-width:0;overflow:hidden}
+.ux-area-card>img,.ux-area-card>picture>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+.ux-area-card:hover>img,.ux-area-card:hover>picture>img{transform:scale(1.035)}
+.ux-area-software>picture>img{object-position:center 22%}
+.ux-area-gutachten>img{object-position:center 34%}
+.ux-area-content{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:24px 27px 22px}
+.ux-area-kicker{color:#c9241b;font-size:10px;font-weight:800;letter-spacing:.14em}
+.ux-area-content>strong{font-size:clamp(23px,2.1vw,30px);line-height:1.13;letter-spacing:-.04em}
+.ux-area-content>span:nth-child(3){color:#656972;font-size:13px;line-height:1.55}
+.ux-area-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:auto;padding-top:13px;color:#c9241b;font-size:13px;font-weight:750}
+.ux-area-link>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fce9e7;font-size:17px}
+.design-home .design-hero{padding-top:72px}
+@media(max-width:760px){
+ .design-home .ux-areas{padding:92px 0 32px}
+ .ux-areas-intro{gap:7px;margin-bottom:20px}
+ #ux .ux-areas-intro>p{font-size:31px}
+ .ux-areas-intro>span:last-child{font-size:12px;line-height:1.5}
+ .ux-areas-grid{grid-template-columns:1fr;gap:13px}
+ .ux-area-card{grid-template-columns:35% minmax(0,1fr);grid-template-rows:auto;min-height:191px;border-radius:19px}
+ .ux-area-card>img,.ux-area-card>picture,.ux-area-card>picture>img{min-height:191px}
+ .ux-area-content{gap:6px;padding:17px 18px 14px}
+ .ux-area-kicker{font-size:9px;letter-spacing:.1em}
+ .ux-area-content>strong{font-size:21px}
+ .ux-area-content>span:nth-child(3){font-size:11px;line-height:1.4}
+ .ux-area-link{font-size:11px;padding-top:5px}
+ .ux-area-link>span{width:26px;height:26px;font-size:15px}
+ .design-home .design-hero{padding-top:43px}
+}
+@media(max-width:370px){.ux-area-card{grid-template-columns:31% minmax(0,1fr)}.ux-area-content{padding:14px}.ux-area-content>strong{font-size:19px}.ux-area-content>span:nth-child(3){font-size:10px}}
+@media(prefers-reduced-motion:reduce){.ux-area-card,.ux-area-card>img,.ux-area-card>picture>img{transition:none}.ux-area-card:hover,.ux-area-card:hover>img,.ux-area-card:hover>picture>img{transform:none}}
