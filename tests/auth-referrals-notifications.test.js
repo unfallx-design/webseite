@@ -9,6 +9,29 @@ async function harness(config={}){const dir=fs.mkdtempSync(path.join(os.tmpdir()
  async function admin(){await call('/login',{email:'info@unfallx.com'});const token=messages.findLast(m=>m.to==='info@unfallx.com').text.match(/#token=([a-f0-9]+)/)[1];return actor(await call('/exchange',{token}));}
  async function drain(){for(let i=0;i<100;i++){const rows=await store.transaction(s=>s.list('notification'));if(!rows.some(r=>['pending','sending'].includes(r.state)))return;await new Promise(r=>setTimeout(r,10));}assert.fail('outbox did not drain');}
  return {env,store,portal,base,call,actor,register,admin,messages,drain,fail(value){fail=value;},async close(){await drain();await new Promise(r=>server.close(r));await portal.close();fs.rmSync(dir,{recursive:true,force:true});}};}
+test('A confirmed partner registration sends one branded welcome and one admin review notice',async()=>{const h=await harness();try{
+ const data={email:'neuer-partner@example.com',company:'Musterbetrieb GmbH',contact:'Erika Muster',street:'Teststraße 5',postcode:'10115',city:'Berlin',type:'Werkstatt',phone:'030123456',privacy:true,terms:true,password};
+ assert.equal((await h.call('/register',data)).status,200);
+ await h.drain();
+ assert.equal(h.messages.length,1);
+ assert.equal(h.messages[0].to,data.email);
+ assert.match(h.messages[0].html,/data-unfallx-email="v2"/);
+ const token=h.messages[0].text.match(/#token=([a-f0-9]+)/)[1];
+ assert.equal((await h.call('/exchange',{token,password})).status,200);
+ await h.drain();
+ const welcome=h.messages.filter(m=>m.to===data.email&&m.subject.includes('Partnerkonto'));
+ const admin=h.messages.filter(m=>m.to==='info@unfallx.com'&&m.subject.includes('Partnerregistrierung'));
+ assert.equal(welcome.length,1);assert.equal(admin.length,1);
+ assert.match(welcome[0].text,/Musterbetrieb GmbH/);
+ assert.match(admin[0].text,/Erika Muster|Teststraße 5/);
+ assert.match(admin[0].text,/gutachter-portal#partner/);
+ for(const m of [...welcome,...admin]){assert.match(m.html,/data-unfallx-email="v2"/);assert.match(m.html,/cid:unfallx-logo/);assert.doesNotMatch(m.text,/Dies ist mein sicherer Test Merksatz|#token=/);}
+ assert.equal((await h.call('/exchange',{token,password})).status,401);
+ assert.equal((await h.call('/register',{...data,password:'Ein anderer sehr langer Test Merksatz!'})).status,200);
+ assert.match(h.messages.findLast(m=>m.to===data.email).subject,/Login-Link/);
+ await h.drain();
+ assert.equal(h.messages.filter(m=>m.to==='info@unfallx.com'&&m.subject.includes('Partnerregistrierung')).length,1);
+}finally{await h.close();}});
 test('Password verification, migration, reset replay and secret redaction over real HTTP',async t=>{const h=await harness();const {call,store,messages}=h;try{
  const data={email:'new@example.com',company:'Testbetrieb GmbH',contact:'Testpartner',street:'Teststraße 1',postcode:'10115',city:'Berlin',type:'Werkstatt',phone:'123',privacy:true,terms:true,password};
  assert.equal((await call('/register',{...data,password:'short'})).status,400);assert.equal((await call('/register',{...data,terms:false})).status,400);
@@ -71,6 +94,7 @@ test('OAuth authorization-code success, onboarding and explicit linking never me
 
  const registration=await flow('subject-new','new-oauth@example.com');assert.equal(registration.location,'/konto-vervollstaendigen');const cookie=registration.cookie.match(/ux_onboarding=[a-f0-9]{64}/)[0],profile=(await h.call('/oauth/profile',undefined,{cookie})).json;assert.equal(profile.email,'new-oauth@example.com');
  const body={typeOfAccount:'partner',company:'Testbetrieb GmbH',contact:'Testpartner',street:'Teststraße 1',postcode:'10115',city:'Berlin',type:'Werkstatt',phone:'030000',privacy:true,terms:true};assert.equal((await h.call('/oauth/complete',body,{cookie})).status,403);const complete=await h.call('/oauth/complete',body,{cookie,csrf:profile.csrf});assert.equal(complete.status,200);assert.equal(complete.json.redirect,'/portal');assert.equal((await h.call('/oauth/complete',body,{cookie,csrf:profile.csrf})).status,401);const user=await h.store.transaction(s=>s.get('user',D.hash('new-oauth@example.com')));assert.equal(user.role,'partner');assert.ok(user.verifiedAt);assert.equal(user.passwordHash,undefined);assert.equal((await h.store.transaction(s=>s.list('identity'))).length,2);
+ await h.drain();assert.equal(h.messages.filter(m=>m.to==='info@unfallx.com'&&m.subject.includes('Partnerregistrierung')).length,2);assert.equal(h.messages.filter(m=>m.to==='new-oauth@example.com'&&m.subject.includes('Partnerkonto')).length,1);
  }finally{global.fetch=originalFetch;await h.close();}
 });
 
@@ -188,6 +212,7 @@ test('0account registers the partner without the form when it supplies every req
   assert.ok(user.verifiedAt);assert.equal(user.passwordHash,undefined);
   const company=await h.store.transaction(s=>s.get('company',user.companyId));
   assert.equal(company.name,'Musterwerkstatt GmbH');assert.equal(company.city,'Berlin');
+  await h.drain();assert.equal(h.messages.filter(m=>m.to==='info@unfallx.com'&&m.subject.includes('Partnerregistrierung')).length,1);assert.equal(h.messages.filter(m=>m.to==='vollstaendig@example.com'&&m.subject.includes('Partnerkonto')).length,1);
   // Ohne Angabe gilt dieselbe Vorauswahl, die das Formular ungefragt sendet.
   assert.equal(company.type,'Werkstatt');
   // Der Betrieb wird wie immer erst nach Prüfung freigegeben.

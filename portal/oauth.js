@@ -1,6 +1,5 @@
 'use strict';
 const {assert,text,email,hash,random,id,companyData,Problem}=require('./domain');
-const {notice}=require('./brand-mail');
 const {assertPortalUser}=require('./access');
 const jose=()=>import('jose');
 // Reihenfolge bestimmt die Reihenfolge der Anmeldeschaltflächen: 0account zuerst.
@@ -65,7 +64,7 @@ function completeRegistration(identity,contact,phone,company){
 // abhängigen Adressen mitgeben kann. Der Schlüsselcache hängt deshalb an der
 // JWKS-Adresse, nicht am Anbieternamen: sonst würde Test gegen Produktion prüfen.
 async function verifyIdentity(token,provider,clientId,nonce,keySet,config){const {jwtVerify,createRemoteJWKSet}=await jose();const p=config||providers[provider];assert(p,'Unbekannter Anbieter.');if(!keysets.has(p.keys))keysets.set(p.keys,createRemoteJWKSet(new URL(p.keys),{timeoutDuration:10000}));const {payload}=await jwtVerify(token,keySet||keysets.get(p.keys),{issuer:p.issuer,audience:clientId,algorithms:[p.alg||'RS256'],clockTolerance:30,maxTokenAge:'10m',requiredClaims:['exp','iat','sub','nonce']});assert(payload.nonce===nonce&&typeof payload.sub==='string'&&payload.sub.length>0&&payload.sub.length<=255,'Anmeldung konnte nicht bestätigt werden.',401);return payload;}
-function createOAuth({env,origin,tx,rate,ip,body,auth,issueSession,mail,referrals,requestOrigin=()=>origin,checkWorkspace=()=>{},onVerified=()=>{},nativeComplete=null}){
+function createOAuth({env,origin,tx,rate,ip,body,auth,issueSession,referrals,requestOrigin=()=>origin,checkWorkspace=()=>{},onRegistered=async()=>{},onVerified=()=>{},nativeComplete=null}){
  const vault=require('./oauth-tokens').tokenVault(env);
  const local=env.NODE_ENV==='test';const bindingName=local?'ux_oauth':'__Host-ux_oauth',pendingName=local?'ux_onboarding':'__Host-ux_onboarding';
  // Anbietertabelle dieser Instanz: 0account aus der übergebenen Umgebung.
@@ -120,20 +119,20 @@ function createOAuth({env,origin,tx,rate,ip,body,auth,issueSession,mail,referral
     const direct=completeRegistration(identity,contact,phone,company);
     if(direct){
      const co=companyData(direct),companyId=id();
-     await s.put('company',{...co,id:companyId,email:address,status:'pending',createdAt:new Date().toISOString(),reviewNote:''});
+     const registeredCompany={...co,id:companyId,email:address,status:'pending',createdAt:new Date().toISOString(),reviewNote:''};
+     await s.put('company',registeredCompany);
      const user={id:hash(address),email:address,name:co.contact,phone:co.phone,role:'partner',companyId,active:true,verifiedAt:new Date().toISOString(),createdAt:new Date().toISOString(),termsVersion:'2026-09-09'};
      await s.put('user',user,companyId||'internal');
      await s.put('identity',{id:key,provider:p,userId:user.id,...(protectedToken?{protectedToken,tokenType}:{}),createdAt:new Date().toISOString()},user.id);
      // Wie über das Formular: ein mitgegebener Empfehlungscode wird zugeordnet.
      if(company.referralCode)await referrals.attribute(s,user,company.referralCode);
-     return {...await issueSession(s,user,null,{provider:p,idToken:result.id_token}),registered:address};
+     const session=await issueSession(s,user,null,{provider:p,idToken:result.id_token});
+     await onRegistered(s,user,registeredCompany);
+     return session;
     }
     const value=random();await s.put('oauth_pending',{id:hash(value),origin:requestOrigin(),identityId:key,provider:p,protectedToken,tokenType,email:address,idToken:result.id_token,name:contact,phone,company,csrf:random(),expires:Date.now()+10*60000});return {pending:value,redirect:'/konto-vervollstaendigen'};
    });
    onVerified(p);
-   // Dieselbe Begrüßung wie nach dem Formular. Ein fehlgeschlagener Versand
-   // darf das bereits angelegte Konto nicht zurücknehmen.
-   if(outcome.registered){const e=notice({title:'Willkommen bei UNFALLX Connect',copy:'Dein Partnerkonto ist angelegt. Wir prüfen jetzt deinen Betrieb und stimmen die Zusammenarbeit persönlich mit dir ab.',url:requestOrigin()+outcome.redirect,origin});try{await mail.send(outcome.registered,e.subject,e.text,[],e.html);}catch{console.error('OAuth welcome notice: delivery unavailable');}}
    if(nativeRequest&&nativeComplete)return await nativeComplete(req,res,nativeRequest,outcome);
    if(outcome.cookie)res.setHeader('Set-Cookie',[cookie(bindingName,'',0,true),outcome.cookie]);if(outcome.pending)res.setHeader('Set-Cookie',[cookie(bindingName,'',0,true),cookie(pendingName,outcome.pending)]);return redirect(res,outcome.redirect);
   }catch(e){console.error('OAuth callback failed:',p,e.code||e.status||'provider');if(nativeRequest&&nativeComplete)return nativeComplete(req,res,nativeRequest,{error:'provider_failed'});return redirect(res,'/login?oauth=failed');}
@@ -150,8 +149,7 @@ const p=text(data.provider,20,true);assert(table[p]&&configured(p),'Diese Anmeld
   if(path==='/oauth/profile'&&req.method==='GET')return tx(async s=>{const r=await pending(req,s);return {email:r.email,name:r.name,phone:r.phone||'',company:r.company||{},provider:r.provider,csrf:r.csrf};});
   if(path==='/oauth/complete'&&req.method==='POST'){
    checkWorkspace({role:'partner'});const data=await body(req);assert(data.privacy===true&&data.terms===true,'Bitte Datenschutz und Nutzungsbedingungen bestätigen.');assert(data.typeOfAccount==='partner','Neue Zugänge sind ausschließlich für Partnerbetriebe vorgesehen.');const co=companyData(data),name=co.contact,phone=co.phone;
-   const result=await tx(async s=>{const r=await pending(req,s);if(r.nativeRequest){const native=await s.get('native_auth',r.nativeRequest);assert(native&&native.origin===requestOrigin()&&native.expires>Date.now()&&native.status==='browser'&&native.flowVersion===3,'Bitte die Registrierung in der App erneut starten.',401);}assert(req.headers['x-csrf-token']===r.csrf,'Bitte die Seite neu laden.',403);assert(!await s.get('user',hash(r.email))&&!await s.get('identity',r.identityId),'Zu dieser Adresse besteht bereits ein Zugang. Bitte normal anmelden und den Anbieter in den Einstellungen verbinden.',409);const companyId=id();await s.put('company',{...co,id:companyId,email:r.email,status:'pending',createdAt:new Date().toISOString(),reviewNote:''});const user={id:hash(r.email),email:r.email,name,phone,role:'partner',companyId,active:true,verifiedAt:new Date().toISOString(),createdAt:new Date().toISOString(),termsVersion:'2026-09-09'};await s.put('user',user,companyId||'internal');await s.put('identity',{id:r.identityId,provider:r.provider,userId:user.id,...(r.protectedToken?{protectedToken:r.protectedToken,tokenType:r.tokenType}:{}),createdAt:new Date().toISOString()},user.id);if(data.referralCode)await referrals.attribute(s,user,text(data.referralCode,32).toUpperCase());await s.remove('oauth_pending',r.id);return {...await issueSession(s,user,null,{provider:r.provider,idToken:r.idToken}),email:r.email,nativeRequest:r.nativeRequest};});
-   const e=notice({title:'Willkommen bei UNFALLX Connect',copy:'Dein Partnerkonto ist angelegt. Wir prüfen jetzt deinen Betrieb und stimmen die Zusammenarbeit persönlich mit dir ab.',url:requestOrigin()+result.redirect,origin});try{await mail.send(result.email,e.subject,e.text,[],e.html);}catch{console.error('OAuth welcome notice: delivery unavailable');}
+   const result=await tx(async s=>{const r=await pending(req,s);if(r.nativeRequest){const native=await s.get('native_auth',r.nativeRequest);assert(native&&native.origin===requestOrigin()&&native.expires>Date.now()&&native.status==='browser'&&native.flowVersion===3,'Bitte die Registrierung in der App erneut starten.',401);}assert(req.headers['x-csrf-token']===r.csrf,'Bitte die Seite neu laden.',403);assert(!await s.get('user',hash(r.email))&&!await s.get('identity',r.identityId),'Zu dieser Adresse besteht bereits ein Zugang. Bitte normal anmelden und den Anbieter in den Einstellungen verbinden.',409);const companyId=id(),registeredCompany={...co,id:companyId,email:r.email,status:'pending',createdAt:new Date().toISOString(),reviewNote:''};await s.put('company',registeredCompany);const user={id:hash(r.email),email:r.email,name,phone,role:'partner',companyId,active:true,verifiedAt:new Date().toISOString(),createdAt:new Date().toISOString(),termsVersion:'2026-09-09'};await s.put('user',user,companyId||'internal');await s.put('identity',{id:r.identityId,provider:r.provider,userId:user.id,...(r.protectedToken?{protectedToken:r.protectedToken,tokenType:r.tokenType}:{}),createdAt:new Date().toISOString()},user.id);if(data.referralCode)await referrals.attribute(s,user,text(data.referralCode,32).toUpperCase());await s.remove('oauth_pending',r.id);const session=await issueSession(s,user,null,{provider:r.provider,idToken:r.idToken});await onRegistered(s,user,registeredCompany);return {...session,email:r.email,nativeRequest:r.nativeRequest};});
    if(result.nativeRequest&&nativeComplete){res.setHeader('Set-Cookie',cookie(pendingName,'',0));return nativeComplete(req,res,result.nativeRequest,result,true);}
    res.setHeader('Set-Cookie',[cookie(pendingName,'',0),result.cookie]);return {redirect:result.redirect};
   }
