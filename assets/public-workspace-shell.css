@@ -1,0 +1,26 @@
+/* Marketing and information pages on app.unfallx.com share the main site's navigation. */
+.connect-public:has([data-public-header]),.help-page:has([data-public-header]){--public-surface:#fff;--public-surface-2:#f0f1f3;--public-text:#1c1d21;--public-muted:#555c68;--public-line:#e1e3e8;--public-red:#d8271e}
+.connect-public .lp-wrap,.help-page .lp-wrap{width:min(1280px,calc(100% - 96px));max-width:none;margin-inline:auto}
+.workspace-top[data-public-header]{position:fixed;z-index:1000;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(960px,calc(100% - 24px));max-width:none;min-height:56px;height:56px;margin:0;padding:0 8px 0 22px;border:1px solid #ffffff25;border-radius:999px;background:#000;box-shadow:0 0 0 1px #000,0 18px 50px -12px #000c,0 0 40px -14px #f003;color:#fff}
+.workspace-top[data-public-header] .workspace-brand{display:inline-flex;align-items:center;gap:8px;flex:none}
+.workspace-top[data-public-header] .ws-logo-mark{width:24px;height:28px}
+.workspace-top[data-public-header] .ws-logo-word{width:128px;height:auto;filter:brightness(0) invert(1)}
+.workspace-top[data-public-header] .workspace-public-nav{display:flex;align-items:center;gap:2px;margin:0 auto}
+.workspace-top[data-public-header] .workspace-public-nav a{min-height:36px;padding:8px 12px;border-radius:999px;color:#ffffffb9;text-decoration:none;white-space:nowrap;font-size:13px;font-weight:550}
+.workspace-top[data-public-header] .workspace-public-nav a:hover,.workspace-top[data-public-header] .workspace-public-nav a[aria-current=page]{background:#ffffff1a;color:#fff}
+.workspace-top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.workspace-top[data-public-header] .workspace-top-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:40px;padding:9px 16px;border-radius:999px;background:#f0231b;color:#fff;text-decoration:none;white-space:nowrap;font-size:13px;font-weight:700;box-shadow:0 0 0 1px #ff5a5099,0 8px 20px -8px #f008}
+.workspace-top[data-public-header] .workspace-top-cta:hover{background:#ff3b32}
+.workspace-menu-toggle{display:none;place-items:center;flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ffffff19;color:#fff;cursor:pointer}
+.workspace-menu-toggle svg{width:19px;height:19px}
+.workspace-mobile-menu{font-family:Inter,UX,system-ui,-apple-system,sans-serif}
+.connect-public:has([data-public-header]) .partner-public,.help-page:has([data-public-header]) main{padding-top:calc(116px + env(safe-area-inset-top,0px))}
+.connect-public:has([data-public-header]) .partner-public>.wrap:first-child{max-width:1000px}
+.connect-public:has([data-public-header]) .portal-card,.connect-public:has([data-public-header]) .referral-summary{border-radius:24px}
+.workspace-legal{max-width:1180px;margin:50px auto 0;padding:28px 20px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid #e1e3e8;gap:8px 24px}
+.workspace-legal a{color:#555c68}
+.workspace-legal a:hover{color:#d8271e}
+.workspace-public-footer{margin-top:64px}
+@media(max-width:1050px){.workspace-top[data-public-header] .workspace-public-nav{display:none}.workspace-menu-toggle{display:grid}}
+@media(max-width:760px){.workspace-top[data-public-header]{top:calc(10px + env(safe-area-inset-top,0px));width:calc(100% - 20px);height:54px;min-height:54px;padding:0 7px 0 16px}.workspace-top[data-public-header] .ws-logo-mark{width:19px;height:27px}.workspace-top[data-public-header] .ws-logo-word{width:108px;height:auto}.workspace-top[data-public-header] .workspace-top-cta{min-height:38px;padding:8px 12px;font-size:11px}.workspace-menu-toggle{width:38px;height:38px}.connect-public:has([data-public-header]) .partner-public,.help-page:has([data-public-header]) main{padding-top:calc(100px + env(safe-area-inset-top,0px))}.connect-public .lp-wrap,.help-page .lp-wrap{width:calc(100% - 36px)}}
+@media(max-width:390px){.workspace-top[data-public-header] .ws-logo-word{width:94px}.workspace-top[data-public-header] .workspace-top-cta{padding-inline:10px}.workspace-menu-toggle{width:35px;height:35px}}

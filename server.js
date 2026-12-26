@@ -131,7 +131,8 @@ function renderPage(file, context={}) {
     html=html.replace('<body','<body data-workspace="'+w+'"').replaceAll('{{workspaceTitle}}',title).replaceAll('{{workspaceHome}}',w==='admin'?'/login':'/').replaceAll('{{workspaceHeading}}',labels[w][0]).replaceAll('{{workspaceCopy}}',labels[w][1]).replaceAll('{{workspaceEnrollment}}',w==='admin'?'<p class="workspace-enrollment">Interne Zugänge werden durch UNFALLX eingeladen.</p>':'<p class="workspace-enrollment">Noch kein Partnerkonto?<a href="/registrieren">Als Partner registrieren →</a></p>');
     if(!['partner-start.html','kundenaufnahme.html'].includes(path.basename(file))&&!html.includes('/assets/workspace.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/workspace.css"></head>');
   }
-  if(context.isApp&&path.basename(file)!=='kundenaufnahme.html'&&!html.includes('/assets/workspace-unified.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/workspace-unified.css"></head>');
+  if(context.isApp&&path.basename(file)!=='kundenaufnahme.html'&&!html.includes('data-public-header')&&!html.includes('/assets/workspace-unified.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/workspace-unified.css"></head>');
+  if(context.isApp&&html.includes('data-public-header'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/public-brand.css"><link rel="stylesheet" href="/assets/public-workspace-shell.css"><script src="/assets/public-brand.js" defer></script></head>');
   if(['workspace-login.html','passwort.html','registrieren.html'].includes(path.basename(file))&&!html.includes('/assets/glass.css')){
     html=html.replace('</head>','<script src="/assets/theme-init.js"></script><link rel="stylesheet" href="/assets/glass.css"><script src="/assets/glass.js" defer></script></head>');
     if(!/<body[^>]*\sid=/.test(html))html=html.replace(/<body(?=[\s>])/,'<body id="ux"');
