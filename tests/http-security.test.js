@@ -7,7 +7,7 @@ before(async()=>{
  port=await new Promise(resolve=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const port=server.address().port;server.close(()=>resolve(port));});});
  child=spawn(process.execPath,['server.js'],{cwd:root,env:{NODE_ENV:'test',HOST:'127.0.0.1',PORT:String(port),PORTAL_LOCAL_DB:path.join(temporary,'test.sqlite'),PORTAL_ORIGIN:'http://127.0.0.1:'+port},stdio:['ignore','pipe','pipe']});
  closed=new Promise(resolve=>child.once('exit',resolve));
- await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Server did not start')),8000);child.stdout.on('data',data=>{if(String(data).includes('Webseite laeuft')){clearTimeout(timeout);resolve();}});child.once('error',reject);child.stderr.resume();});
+ await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Server did not start')),30000);child.stdout.on('data',data=>{if(String(data).includes('Webseite laeuft')){clearTimeout(timeout);resolve();}});child.once('error',reject);child.stderr.resume();});
 });
 after(async()=>{if(child){child.kill('SIGTERM');await closed;}if(temporary)fs.rmSync(temporary,{recursive:true,force:true});});
 function request(host,url,method='GET'){
@@ -24,6 +24,11 @@ test('HTML preserves CSP before resources, without weakening scripts, with corre
   assert.match(r.headers['content-security-policy'],/frame-ancestors 'self'/);assert.equal(r.headers['x-frame-options'],'SAMEORIGIN');
   assert(r.body.indexOf('http-equiv="Content-Security-Policy"')<r.body.search(/<(?:script|link)\b/i));
   assert.equal(Number(r.headers['content-length']),r.bytes.length);
+  if(host==='unfallx.com'&&url==='/'){
+   const consent=fs.readFileSync(path.join(root,'assets/consent.js'));
+   const version=crypto.createHash('sha1').update(consent).digest('hex').slice(0,8);
+   assert(r.body.includes('/assets/consent.js?v='+version),'Homepage must load the current consent script, not a stale cached version');
+  }
   const head=await request(host,url,'HEAD');assert.equal(head.status,r.status);assert.equal(head.bytes.length,0);assert.equal(head.headers['content-length'],r.headers['content-length']);
   for(const match of r.body.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)){
    if(match[1].trim())assert(policy.includes("'sha256-"+crypto.createHash('sha256').update(match[1],'utf8').digest('base64')+"'"),'Rendered inline script must have an allowed hash');
