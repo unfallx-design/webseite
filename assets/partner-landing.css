@@ -6,3 +6,6 @@
 @media(prefers-reduced-motion:reduce){.lp-button{transition:none}.lp-button:hover{transform:none}}
 
 .lp-brand-symbol{display:flex;align-items:center;gap:9px!important;padding:0!important;border:0!important}.lp-brand-symbol .mark{width:22px;height:30px;color:#e3241c}.lp-brand-symbol .wordmark{width:115px;height:auto;color:#17212e}.lp-brand>span:not(.lp-brand-symbol){padding-left:15px;border-left:1px solid #dce1e6}@media(max-width:1050px){.lp-brand>.lp-brand-symbol{display:flex}}@media(max-width:760px){.lp-brand-symbol .mark{width:19px;height:28px}.lp-brand-symbol .wordmark{width:99px}.lp-brand-symbol{gap:6px!important}}@media(max-width:360px){.lp-brand-symbol .wordmark{width:87px}}
+.lp-iphone-web{display:inline-flex;align-items:center;margin:14px 0 0 18px;color:#c5231b;font-size:13px;font-weight:700;text-decoration:none}
+.lp-iphone-web:hover{text-decoration:underline}
+@media(max-width:600px){.lp-iphone-web{margin:16px 0 0}}

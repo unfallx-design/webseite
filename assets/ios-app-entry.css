@@ -1,0 +1,17 @@
+.ios-app-fallback{width:min(440px,calc(100vw - 32px));max-width:440px;padding:0;border:1px solid #e6e8ed;border-radius:24px;box-shadow:0 24px 70px #17192355;background:#fff;color:#1c2330}
+.ios-app-fallback::backdrop{background:#121722aa;backdrop-filter:blur(8px)}
+.ios-app-fallback-inner{display:grid;gap:12px;padding:26px}
+.ios-app-fallback-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#d7261d}
+.ios-app-fallback h2,#ux .ios-app-fallback h2{margin:0;color:#171923;font-size:26px;line-height:1.15;letter-spacing:-.03em}
+.ios-app-fallback p,#ux .ios-app-fallback p{margin:0 0 7px;color:#4e5867;font-size:14px;line-height:1.6}
+.ios-app-fallback a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:13px;font-size:14px;font-weight:700;text-decoration:none}
+.ios-app-fallback-primary{background:#e42118;color:#fff!important}
+.ios-app-fallback-browser{border:1px solid #dfe2e7;background:#f7f8fa;color:#1c2330!important}
+.ios-app-fallback-close{justify-self:center;padding:8px 12px;border:0;background:transparent;color:#5a6270;font:inherit;font-size:13px;cursor:pointer}
+.ios-login-choice{display:none;margin:0 0 18px;padding:18px;border:1px solid #e1e4e9;border-radius:18px;background:#fff;color:#1d2632;text-align:left}
+.ios-app-available .ios-login-choice{display:grid;gap:8px}
+.ios-login-choice strong,#ux .ios-login-choice strong{font-size:16px;color:#1d2632}
+.ios-login-choice p,#ux .ios-login-choice p{margin:0 0 4px;color:#525d69;font-size:13px;line-height:1.5}
+.ios-login-choice a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border:1px solid #e6e8eb;border-radius:12px;color:#1d2632;background:#f7f8fa;text-decoration:none;font-size:13px;font-weight:700}
+.ios-login-choice a:first-of-type{background:#e42118;border-color:#e42118;color:#fff}
+.ios-login-choice small{font-size:11px;color:#5b6470}

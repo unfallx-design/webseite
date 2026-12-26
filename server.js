@@ -120,6 +120,11 @@ function renderPage(file, context={}) {
     if(!/<body[^>]*\sid=/.test(html))html=html.replace(/<body(?=[\s>])/,'<body id="ux"');
   }
   if(context.isApp){const w=context.workspace||'partner',title=hosts.workspaces[w].title;
+    if(path.basename(file)==='workspace-login.html'){
+      html=html.replace('{{iosAppMeta}}',w==='partner'?'<meta name="apple-itunes-app" content="app-id=6816758177">':'');
+      html=html.replace('{{iosAppLogin}}',w==='partner'?'<div class="ios-login-choice" id="ios-partner-app"><strong>Lieber die iPhone-App nutzen?</strong><p>UNFALLX Connect öffnet dein Partnerkonto direkt auf dem iPhone.</p><a href="unfallxpartner://go/">Installierte App öffnen ↗</a><a href="https://apps.apple.com/de/app/unfallx-connect/id6816758177">Jetzt im App Store herunterladen ↗</a><small>Die Anmeldung im Browser bleibt unten verfügbar.</small></div>':'');
+      if(w==='partner')html=html.replace('</head>','<link rel="stylesheet" href="/assets/ios-app-entry.css"><script src="/assets/ios-app-entry.js" defer></script></head>');
+    }
     const labels={partner:['Willkommen zurück.','Melde dich an, um Fälle, Fotos und Unterlagen an UNFALLX zu übermitteln.'],admin:['Das interne Dashboard.','Geschützter Zugang für die Administration und das UNFALLX-Team.']};
     const identity=w==='admin'?{tagline:'Eingänge prüfen.<br><span>Gutachten erstellen.</span>',purpose:'Dein interner Arbeitsplatz für Schadenaufnahmen, Rückfragen und die gemeinsame Bearbeitung im UNFALLX-Team.',steps:['Eingänge & Unterlagen prüfen','Gutachten & Rückfragen bearbeiten','Status & Abrechnung verwalten'],access:'Zugang nur für eingeladene Teammitglieder'}:{tagline:'Deine Aufnahme.<br><span>Unser Gutachten.</span>',purpose:'Fotos und Unterlagen übermitteln, Rückfragen klären und den Bearbeitungsstand deiner Fälle im Blick behalten.',steps:['Schaden vor Ort aufnehmen','Fotos & Unterlagen an UNFALLX senden','Gutachten durch UNFALLX erstellen lassen'],access:'Dein geschützter Partnerzugang'};
     html=html.replaceAll('{{workspaceTagline}}',identity.tagline).replaceAll('{{workspacePurpose}}',identity.purpose).replaceAll('{{workspaceAccess}}',identity.access).replaceAll('{{workspaceSteps}}',identity.steps.map((text,index)=>'<li><span>0'+(index+1)+'</span>'+text+'</li>').join(''));
