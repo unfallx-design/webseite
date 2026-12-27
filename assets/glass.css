@@ -943,6 +943,7 @@ html.gx-light #ux .gx-checklist li>svg,html.gx-light #ux .design-paths li::befor
  transition:border-color .4s,box-shadow .5s;scroll-margin-top:150px}
 #ux .about-topic[open]{border-color:rgba(255,80,70,.45);box-shadow:var(--card-shadow),0 0 70px -30px rgba(255,0,0,.45)}
 #ux .about-topic summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;cursor:pointer;list-style:none}
+#ux .about-topic>summary:hover{background:var(--chip-bg2)}
 #ux .about-topic summary::-webkit-details-marker{display:none}
 #ux .about-topic summary strong{display:block;font-size:19px;letter-spacing:-.02em;color:var(--fog)}
 #ux .about-topic summary small{display:block;margin-top:4px;font-size:14px;color:var(--steel)}
