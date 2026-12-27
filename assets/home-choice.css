@@ -68,3 +68,5 @@
 @media(max-width:760px){#ux .ux-app-live-copy strong{font-size:15px}.ux-area-software .ux-area-description{max-width:180px}}
 @media(max-width:390px){#ux .ux-app-live-copy strong{font-size:14px}.ux-area-software .ux-area-description{max-width:155px}}
 @media(max-width:350px){#ux .ux-area-software .ux-area-content>strong{font-size:24px}.ux-area-software .ux-area-content{max-width:68%}.ux-choice-phone{right:-2%;width:35%}}
+@media(min-width:391px) and (max-width:760px){.ux-choice-phone{right:-7%;width:40%}#ux .ux-area-software .ux-area-content>strong{font-size:clamp(28px,7vw,34px)}}
+@media(min-width:351px) and (max-width:390px){.ux-choice-phone{right:-8%;width:42%}}
